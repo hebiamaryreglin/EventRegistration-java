@@ -1,6 +1,8 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class EventRegistrationGUI extends JFrame {
 
@@ -8,7 +10,7 @@ public class EventRegistrationGUI extends JFrame {
     private JTextField contact = new JTextField();
 
     private JComboBox<String> event = new JComboBox<>(
-        new String[]{"IT Seminar", "Sports Fest", "School Concert"}
+        new String[]{"IT Seminar", "Intrams", "School Concert"}
     );
 
     private DefaultTableModel model = new DefaultTableModel(
@@ -19,6 +21,8 @@ public class EventRegistrationGUI extends JFrame {
 
     private RegistrationManager manager = new RegistrationManager();
     private AttendanceManager attendance = new AttendanceManager();
+
+    private int lastSelectedRow = -1; // Tracks the previously clicked row
 
     public EventRegistrationGUI() {
 
@@ -48,9 +52,33 @@ public class EventRegistrationGUI extends JFrame {
         b.add(del);
         b.add(attend);
 
+        JScrollPane scrollPane = new JScrollPane(table);
+
         add(p, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(scrollPane, BorderLayout.CENTER);
         add(b, BorderLayout.SOUTH);
+
+        // TOGGLE SELECTION (Click once to select, click again or click empty space to unselect)
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int clickedRow = table.rowAtPoint(e.getPoint());
+                if (clickedRow == lastSelectedRow) {
+                    table.clearSelection();
+                    lastSelectedRow = -1;
+                } else {
+                    lastSelectedRow = clickedRow;
+                }
+            }
+        });
+
+        scrollPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                table.clearSelection();
+                lastSelectedRow = -1;
+            }
+        });
 
         // REGISTER BUTTON
         add.addActionListener(e -> {
@@ -58,26 +86,66 @@ public class EventRegistrationGUI extends JFrame {
             if (name.getText().trim().isEmpty() ||
                 contact.getText().trim().isEmpty()) {
 
-                JOptionPane.showMessageDialog(this, "Fill all fields!");
+                JOptionPane.showMessageDialog(this, "Please fill out all required fields before registering.");
 
             } else {
 
-                Participant participant = manager.register(
-                    name.getText().trim(),
-                    contact.getText().trim(),
-                    (String) event.getSelectedItem()
-                );
+                try {
+                    String nameInput = name.getText().trim();
+                    String contactInput = contact.getText().trim();
 
-                model.addRow(new Object[]{
-                    participant.getTicket(),
-                    participant.getName(),
-                    participant.getContact(),
-                    participant.getEvent(),
-                    participant.getStatus()
-                });
+                    boolean invalidName = !nameInput.matches("[a-zA-Z\\s.-]+");
+                    boolean invalidContact = !contactInput.matches("\\d+");
 
-                name.setText("");
-                contact.setText("");
+                    // Throws exception if BOTH Name and Contact are in the wrong format
+                    if (invalidName && invalidContact) {
+                        throw new IllegalArgumentException("Invalid name and contact number. Please enter letters for the name and numbers only for the contact.");
+                    }
+
+                    // Throws exception if Name contains numbers or invalid characters
+                    if (invalidName) {
+                        throw new IllegalArgumentException("Invalid name. Please enter letters only.");
+                    }
+
+                    // Checks if Contact is a valid number; throws NumberFormatException if letters/characters are entered
+                    Long.parseLong(contactInput);
+
+                    if (invalidContact) {
+                        throw new NumberFormatException();
+                    }
+
+                    Participant participant = manager.register(
+                        nameInput,
+                        contactInput,
+                        (String) event.getSelectedItem()
+                    );
+
+                    model.addRow(new Object[]{
+                        participant.getTicket(),
+                        participant.getName(),
+                        participant.getContact(),
+                        participant.getEvent(),
+                        participant.getStatus()
+                    });
+
+                    name.setText("");
+                    contact.setText("");
+
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid contact number. Please enter numbers only.",
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                }
             }
         });
 
@@ -89,8 +157,9 @@ public class EventRegistrationGUI extends JFrame {
             if (r >= 0) {
                 manager.delete(r);
                 model.removeRow(r);
+                lastSelectedRow = -1;
             } else {
-                JOptionPane.showMessageDialog(this, "Select a row!");
+                JOptionPane.showMessageDialog(this, "Please select a participant from the list.");
             }
         });
 
@@ -108,7 +177,7 @@ public class EventRegistrationGUI extends JFrame {
                 model.setValueAt("Attended", r, 4);
 
             } else {
-                JOptionPane.showMessageDialog(this, "Select a row!");
+                JOptionPane.showMessageDialog(this, "Please select a participant from the list.");
             }
         });
 
