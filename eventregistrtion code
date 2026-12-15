@@ -1,0 +1,33 @@
+public EventRegistrationGUI() {
+
+        setTitle("Event Registration");
+        setSize(700, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        JPanel p = new JPanel(new GridLayout(3, 2, 5, 5));
+
+        p.add(new JLabel("Name:"));
+        p.add(name);
+
+        p.add(new JLabel("Contact:"));
+        p.add(contact);
+
+        p.add(new JLabel("Event:"));
+        p.add(event);
+
+        JButton add = new JButton("Register");
+        JButton del = new JButton("Delete");
+        JButton attend = new JButton("Attendance");
+
+        JPanel b = new JPanel();
+
+        b.add(add);
+        b.add(del);
+        b.add(attend);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        add(p, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        add(b, BorderLayout.SOUTH);
