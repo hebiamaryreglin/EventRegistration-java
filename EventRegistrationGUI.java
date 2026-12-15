@@ -45,13 +45,21 @@ public class EventRegistrationGUI extends JFrame {
         JButton add = new JButton("Register");
         JButton del = new JButton("Delete");
         JButton attend = new JButton("Attendance");
+        // NEW BUTTONS
+        JButton search = new JButton("Search");
+        JButton update = new JButton("Update");
+        JButton report = new JButton("Report");
+
+        
 
         JPanel b = new JPanel();
 
         b.add(add);
         b.add(del);
         b.add(attend);
-
+        b.add(search);
+        b.add(update);
+        b.add(report);
         JScrollPane scrollPane = new JScrollPane(table);
 
         add(p, BorderLayout.NORTH);
@@ -180,6 +188,15 @@ public class EventRegistrationGUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Please select a participant from the list.");
             }
         });
+        // SEARCH BUTTON
+        search.addActionListener(e -> {
+       });
+        // UPDATE BUTTON
+        update.addActionListener(e -> {
+       });
+       // REPORT BUTTON
+       report.addActionListener(e -> {
+      });
 
         setLocationRelativeTo(null);
         setVisible(true);
