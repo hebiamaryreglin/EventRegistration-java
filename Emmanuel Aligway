@@ -1,0 +1,97 @@
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class EventRegistration extends JFrame {
+
+    JTextField name = new JTextField();
+    JTextField contact = new JTextField();
+
+    JComboBox<String> event = new JComboBox<>(
+        new String[]{"IT Seminar", "Sports Fest", "School Concert"}
+    );
+
+    DefaultTableModel model;
+    JTable table;
+    int ticket = 1001;
+
+    EventRegistration() {
+        setTitle("Event Registration System");
+        setSize(700, 450);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(10,10));
+
+        JPanel p = new JPanel(new GridLayout(3,2,5,5));
+
+        p.add(new JLabel("Participant Name:"));
+        p.add(name);
+        p.add(new JLabel("Contact Number:"));
+        p.add(contact);
+        p.add(new JLabel("Select Event:"));
+        p.add(event);
+
+        JButton add = new JButton("Register");
+        JButton delete = new JButton("Delete");
+        JButton attend = new JButton("Mark Attendance");
+
+        model = new DefaultTableModel(
+            new String[]{"Ticket No.", "Name", "Contact", "Event", "Attendance"}, 0
+        );
+
+        table = new JTable(model);
+
+        JPanel buttons = new JPanel();
+        buttons.add(add);
+        buttons.add(delete);
+        buttons.add(attend);
+
+        add(p, BorderLayout.NORTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
+
+        add.addActionListener(e -> {
+            if(name.getText().trim().isEmpty() ||
+               contact.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Fill all fields!");
+                return;
+            }
+
+            model.addRow(new Object[]{
+                ticket++, name.getText(), contact.getText(),
+                event.getSelectedItem(), "Not Attended"
+            });
+
+            name.setText("");
+            contact.setText("");
+
+            JOptionPane.showMessageDialog(this, "Registration Successful!");
+        });
+
+        delete.addActionListener(e -> {
+            int row = table.getSelectedRow();
+
+            if(row >= 0)
+                model.removeRow(row);
+            else
+                JOptionPane.showMessageDialog(this, "Select a participant!");
+        });
+
+        attend.addActionListener(e -> {
+            int row = table.getSelectedRow();
+
+            if(row >= 0) {
+                model.setValueAt("Attended", row, 4);
+                JOptionPane.showMessageDialog(this, "Attendance Updated!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Select a participant!");
+            }
+        });
+
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new EventRegistration();
+    }
+}
