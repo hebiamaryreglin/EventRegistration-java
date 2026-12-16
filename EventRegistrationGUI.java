@@ -190,13 +190,173 @@ public class EventRegistrationGUI extends JFrame {
         });
         // SEARCH BUTTON
         search.addActionListener(e -> {
-       });
+
+    String searchInput = JOptionPane.showInputDialog(
+        this,
+        "Enter Ticket Number or Participant Name:"
+    );
+
+    if (searchInput == null || searchInput.trim().isEmpty()) {
+        return;
+    }
+
+    boolean found = false;
+
+    for (int i = 0; i < model.getRowCount(); i++) {
+
+        String ticket = model.getValueAt(i, 0).toString();
+        String participantName = model.getValueAt(i, 1).toString();
+
+        if (ticket.equalsIgnoreCase(searchInput.trim()) ||
+            participantName.equalsIgnoreCase(searchInput.trim())) {
+
+            table.setRowSelectionInterval(i, i);
+            table.scrollRectToVisible(table.getCellRect(i, 0, true));
+
+            lastSelectedRow = i;
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Participant found!"
+            );
+
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Participant not found!"
+        );
+    }
+
+});
+
         // UPDATE BUTTON
         update.addActionListener(e -> {
-       });
+
+    int r = table.getSelectedRow();
+
+    if (r >= 0) {
+
+        Participant participant = manager.getParticipant(r);
+
+        String newName = JOptionPane.showInputDialog(
+            this,
+            "Enter New Name:",
+            participant.getName()
+        );
+
+        if (newName == null) {
+            return;
+        }
+
+        String newContact = JOptionPane.showInputDialog(
+            this,
+            "Enter New Contact Number:",
+            participant.getContact()
+        );
+
+        if (newContact == null) {
+            return;
+        }
+
+        newName = newName.trim();
+        newContact = newContact.trim();
+
+        if (newName.isEmpty() || newContact.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Please fill out all fields."
+            );
+
+        } else if (!newName.matches("[a-zA-Z\\s.-]+")) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Invalid name. Please enter letters only."
+            );
+
+        } else if (!newContact.matches("\\d+")) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Invalid contact number. Please enter numbers only."
+            );
+
+        } else {
+
+            participant.setName(newName);
+            participant.setContact(newContact);
+
+            model.setValueAt(newName, r, 1);
+            model.setValueAt(newContact, r, 2);
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Participant information updated successfully!"
+            );
+        }
+
+    } else {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Please select a participant from the list."
+        );
+    }
+
+});
+
        // REPORT BUTTON
        report.addActionListener(e -> {
-      });
+
+    int total = model.getRowCount();
+    int attendedCount = 0;
+    int notAttendedCount = 0;
+
+    int itSeminarCount = 0;
+    int intramsCount = 0;
+    int concertCount = 0;
+
+    for (int i = 0; i < model.getRowCount(); i++) {
+
+        String status = model.getValueAt(i, 4).toString();
+        String selectedEvent = model.getValueAt(i, 3).toString();
+
+        if (status.equals("Attended")) {
+            attendedCount++;
+        } else if (status.equals("Not Attended")) {
+            notAttendedCount++;
+        }
+
+        if (selectedEvent.equals("IT Seminar")) {
+            itSeminarCount++;
+        } else if (selectedEvent.equals("Intrams")) {
+            intramsCount++;
+        } else if (selectedEvent.equals("School Concert")) {
+            concertCount++;
+        }
+    }
+
+    JOptionPane.showMessageDialog(
+        this,
+        "EVENT REGISTRATION REPORT\n\n" +
+        "Total Participants: " + total + "\n" +
+        "Attended: " + attendedCount + "\n" +
+        "Not Attended: " + notAttendedCount + "\n\n" +
+        "PARTICIPANTS PER EVENT\n" +
+        "IT Seminar: " + itSeminarCount + "\n" +
+        "Intrams: " + intramsCount + "\n" +
+        "School Concert: " + concertCount,
+        "Registration Report",
+        JOptionPane.INFORMATION_MESSAGE
+    );
+
+});
 
         setLocationRelativeTo(null);
         setVisible(true);
